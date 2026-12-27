@@ -1,5 +1,5 @@
 # Anexo 1 — Registro detallado de hallazgos de seguridad
-## Proyecto Fonarte Latino · complemento de `IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md`
+## Proyecto Fonarte Latino · evidencia técnica del `implementation_plan.md`
 
 > **Clasificación:** documento interno. No debe desplegarse en el árbol servido por la aplicación.
 > **Ningún secreto se reproduce**: todos los valores sensibles aparecen como `[REDACTADO]`.

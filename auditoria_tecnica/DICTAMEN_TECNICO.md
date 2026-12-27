@@ -2,7 +2,7 @@
 ## Sitio web **Fonarte Latino** (`www.fonartelatino.com`)
 
 > [!NOTE]
-> **Nota de aislamiento y homologación (2026-12-26):** Este dictamen fue trasladado desde la raíz a `auditoria_tecnica/DICTAMEN_TECNICO.md` y aislado del acceso web mediante [`auditoria_tecnica/.htaccess`](.htaccess) (`Require all denied`). Su plan de ejecución rector consolidado es [`implementation_plan.md`](implementation_plan.md) (v3.1), complementado por [`plan_php8/IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md`](plan_php8/IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md).
+> **Nota de aislamiento y homologación (2026-12-26):** Este dictamen fue trasladado desde la raíz a `auditoria_tecnica/DICTAMEN_TECNICO.md` y aislado del acceso web mediante [`auditoria_tecnica/.htaccess`](.htaccess) (`Require all denied`). Su único plan de ejecución rector es [`implementation_plan.md`](implementation_plan.md) (v3.2). Los archivos dentro de `plan_php8/` que permanecen son evidencias técnicas, no planes de implementación paralelos.
 >
 > **Estado respecto al corte del 2026-10-21 (commit `d11be37`):** El cuerpo de este dictamen conserva íntegra la fotografía histórica de la auditoría estática. Posteriormente (2026-12-02, ver `../CHANGELOG.md`), se ejecutaron en el árbol local los parches bloqueantes de **Paso 0.4** (`PHP-001`, `PHP-002`, `PHP-003`, `PHP-006`, `MNT-007`) y la migración a **PHPMailer 6.12.0** con `lib/mailer.php` (**Paso 0.5**). Siguen pendientes las verificaciones en staging/DreamHost (0.1–0.3, 0.6–0.7) y las Etapas 1–5 (incluida la rotación de secretos de **SEC-001** a **SEC-004**).
 

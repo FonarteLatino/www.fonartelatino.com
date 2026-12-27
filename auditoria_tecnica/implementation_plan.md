@@ -2,21 +2,23 @@
 ### `www.fonartelatino.com` · Documento único: Paso 0 (PHP), Auditoría, Arquitectura y Roadmap por Etapas
 
 > [!NOTE]
-> **Versión 3.1 — consolidada, aislada y homologada (2026-12-26).** Este documento (`auditoria_tecnica/implementation_plan.md`) fue aislado de la raíz del proyecto junto con [`DICTAMEN_TECNICO.md`](DICTAMEN_TECNICO.md) dentro de `auditoria_tecnica/` (protegida con `.htaccess` `Require all denied`). Reemplaza a `implementation_plan.md` (v1), `implementation_plan_v2.md` (retirado) e `implementation_plan_fase1.md` (integrado en la Etapa 1), absorbe el plan de remediación de `DICTAMEN_TECNICO.md` (commit `d11be37`, 2026-10-21) y queda homologado con el paquete técnico de [`plan_php8/`](plan_php8/IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md) (2026-10-24). Qué se movió, qué se corrigió y qué queda pendiente está en el **Anexo A**.
+> **Versión 3.2 — documento único de implementación (2026-12-26).** Este documento (`auditoria_tecnica/implementation_plan.md`) fue aislado de la raíz del proyecto junto con [`DICTAMEN_TECNICO.md`](DICTAMEN_TECNICO.md) dentro de `auditoria_tecnica/` (protegida con `.htaccess` `Require all denied`). Reemplaza a `implementation_plan.md` (v1), `implementation_plan_v2.md` (retirado), `implementation_plan_fase1.md` (integrado en la Etapa 1) y `plan_php8/IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md` (integrado y retirado). Conserva el plan de remediación de `DICTAMEN_TECNICO.md` (commit `d11be37`, 2026-10-21) y las referencias técnicas necesarias para ejecutar cada etapa. Qué se movió, qué se corrigió y qué queda pendiente está en el **Anexo A**.
+>
+> **Estado homologado del Paso 0:** los cambios de código de compatibilidad y correo ya están implementados localmente (0.4 y 0.5: parches bloqueantes, Composer/PHPMailer 6 y `lib/mailer.php`). El Paso 0 **no está cerrado operativamente**: siguen pendientes las tareas exclusivas de infraestructura y validación en DreamHost —inventario real, respaldo restaurado, staging anonimizado, prueba SMTP, selección/cambio de runtime y monitorización—. Esta distinción rige todas las referencias técnicas y evidencias anexas.
 >
 > Los números de línea citados del código provienen del dictamen (commit `d11be37`); verificarlos antes de editar.
 
 ### Nomenclatura y equivalencias
 
-Los documentos fuente usaban nombres distintos para las mismas actividades (Pasos/Etapas, Fases del dictamen, §1–§6 de Fase 1, Fases E0/A–G y tareas `T-001`–`T-045` de `plan_php8/`). En este plan rector: **Paso 0** = remediación de PHP; **Etapas 1–5** = roadmap. Equivalencias:
+Los documentos fuente usaban nombres distintos para las mismas actividades (Pasos/Etapas, Fases del dictamen, §1–§6 de Fase 1, Fases E0/A–G y tareas `T-001`–`T-045` del plan PHP 8 ya integrado). En este documento único: **Paso 0** = remediación de PHP; **Etapas 1–5** = roadmap. Equivalencias:
 
-| Este plan | Dictamen técnico (`DICTAMEN_TECNICO.md`) | Plan Fase 1 (integrado) | Plan PHP 8 (`plan_php8/IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md`) |
+| Este plan | Dictamen técnico (`DICTAMEN_TECNICO.md`) | Plan Fase 1 (integrado) | Referencia PHP 8 ya integrada |
 |---|---|---|---|
-| **Paso 0** | 0.9–0.11, 0.14 · PHP-001/002/003 · MNT-007 · P-01, P-02 | §1 Preparar línea base | Fase E0 (`T-002`, `T-003`, `T-006`) · Fase A (`T-010`–`T-014`) · Fase B (`T-015`–`T-018`) · Fase C (`T-019`, `T-020` con `lib/mailer.php` ya implementado) · Fase F (`T-038`–`T-041`) |
+| **Paso 0** | 0.9–0.11, 0.14 · PHP-001/002/003 · MNT-007 · P-01, P-02 | §1 Preparar línea base | Fase E0 (`T-002`, `T-003`, `T-006` **parcial**) · Fase A (`T-010`–`T-014`) · Fase B (`T-015`–`T-018`) · Fase C (`T-019` y `T-020` **implementados localmente**; validación pendiente) · Fase F (`T-038`–`T-041`) |
 | **Etapa 1-A, 1-A bis** | Fase 0 (0.1–0.8, 0.12, 0.13) | §2 Archivos sensibles | Fase E0 (`T-001`, `T-004`, `T-005`, `T-007`–`T-009`) · Fase D (`T-026`) |
 | **Etapa 1-A ter … 1-H** | Fase 1 (1.1–1.12) y parte de Fase 2 (2.6, 2.7) | §3 CSS · §4 JS · §5 Código obsoleto · §6 Cierre | Fase C (`T-021`, `T-023`, `T-024`) · Fase D (`T-027`–`T-033`) · Fase E (`T-034`–`T-037`) · Fase G (`T-042`, `T-043`) |
 | **Etapa 2-0** | Fase 2 (2.1, 2.2, 2.5) | — | Fase C (`T-022` `utf8mb4`) · Fase G (`T-044` índices y tipos) |
-| **Etapa 2-A … 2-C** | — (evolución funcional) | — | — (alcance de producto fuera de `plan_php8/`) |
+| **Etapa 2-A … 2-C** | — (evolución funcional) | — | — (alcance de producto posterior a la remediación PHP) |
 | **Etapa 3-A, 3-B, 3-C** | 1.3, 2.3 | «Fase 6 del plan general» = Etapa 3-A (carrito asíncrono) | Fase D (`T-032` CSRF) + checkout idempotente |
 | **Etapas 4 y 5** | 3.7 | — | — (alcance cloud/portal/FKs posterior) |
 | Fases 3–4 del dictamen | Mantenibilidad y calidad transversal | Transversal: Principio 6 y 1-H; Anexo A.4 | Fase G (`T-045` modularización y automatización) |
@@ -42,8 +44,10 @@ Los documentos fuente usaban nombres distintos para las mismas actividades (Paso
 
 ## PASO 0 · REMEDIACIÓN DE PHP: SALIR DE UNA VERSIÓN SIN SOPORTE Y HACER EL CÓDIGO EJECUTABLE EN PHP MODERNO
 
+**Estado:** implementación de código **realizada localmente**; cierre operacional **pendiente**. No se debe interpretar «implementado» como «ya desplegado en DreamHost» ni como sustituto de las pruebas de 0.1, 0.2, 0.3, 0.6 y 0.7.
+
 > [!WARNING]
-> **Por qué es el paso 0.** El dictamen demuestra que el código **no puede ejecutarse en ninguna versión de PHP ≥ 7** (PHP-001: `mysql_free_result()` provoca error fatal en `index.php`, `catalogo.php` y `otros.php`). Por tanto, o producción corre PHP 5.6/7.0 —sin parches de seguridad— o lo desplegado difiere del repositorio (Dictamen §16.1). Todo PHP 7.x y 8.1 están fuera de soporte; **PHP 8.2 deja de recibir parches de seguridad el 31 de diciembre de 2026**, es decir, en unas siete semanas. Mientras el sitio no pueda ejecutarse en una versión soportada, cualquier otra mejora se construye sobre un runtime vulnerable.
+> **Por qué es el paso 0.** El dictamen demostró que el código original no podía ejecutarse en ninguna versión de PHP ≥ 7 (PHP-001: `mysql_free_result()` provocaba error fatal en `index.php`, `catalogo.php` y `otros.php`). Esos bloqueantes ya fueron corregidos localmente; falta probar el artefacto completo en staging y confirmar qué runtime atiende producción. Por tanto, producción puede seguir en PHP 5.6/7.0 —sin parches de seguridad— o el artefacto desplegado puede diferir del repositorio (Dictamen §16.1). Todo PHP 7.x y 8.1 están fuera de soporte; **PHP 8.2 deja de recibir parches de seguridad el 31 de diciembre de 2026**, es decir, en unas siete semanas. Mientras producción no ejecute una versión soportada y validada, cualquier otra mejora se construye sobre un runtime vulnerable.
 
 | Versión | Fin de soporte de seguridad | Uso en este plan |
 |---|---|---|
@@ -1226,22 +1230,23 @@ ALTER TABLE carrito
 
 | Documento | Estado | Ubicación / Dónde quedó |
 |---|---|---|
-| `auditoria_tecnica/implementation_plan.md` (antes en raíz, v1/v3) | **Plan rector vigente** | Todo su contenido consolidado y aislado en `auditoria_tecnica/`, con correcciones de A.3 y avance de Paso 0 (0.4, 0.5) |
+| `auditoria_tecnica/implementation_plan.md` (antes en raíz, v1/v3) | **Plan rector vigente (v3.2)** | Todo su contenido consolidado y aislado en `auditoria_tecnica/`, con correcciones de A.3 y Paso 0 implementado en código (0.4, 0.5), pendiente de cierre operacional |
 | `implementation_plan_v2.md` | **Retirado** (solo contenía un puntero) | Eliminado de la raíz |
 | `implementation_plan_fase1.md` | **Retirado** (integrado) | Eliminado de la raíz: §1 → Paso 0.1 · §2 → 1-A · §3 → 1-D · §4 → 1-F · §5 → 1-G · §6 → 1-H · restricciones → Etapa 1 |
 | `auditoria_tecnica/DICTAMEN_TECNICO.md` (antes en raíz) | **Evidencia base de auditoría** | Movido a `auditoria_tecnica/` y homologado: Fase 0 → Paso 0 y 1-A/1-A bis · Fase 1 → 1-A ter…1-H · Fase 2 → 2-0 y 3-C |
 | `auditoria_tecnica/evidencias/` (`RESULTADOS_HERRAMIENTAS.md`, `probe_php82.php`) | **Evidencias de herramientas** | Conservado en `auditoria_tecnica/evidencias/` (pruebas T1–T10 del 2026-10-21) |
-| `auditoria_tecnica/plan_php8/` (`IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md` y 3 anexos) | **Anexos técnicos detallados** | Conservado en `auditoria_tecnica/plan_php8/` y homologado con este plan: matriz PHP 8, 29 hallazgos `SEC-*` y 46 pruebas `REG-*` |
+| `auditoria_tecnica/plan_php8/IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md` | **Retirado e integrado** | Su secuencia de migración PHP, estado de Paso 0, criterios de staging y despliegue se integraron en este documento único. Los anexos técnicos de hallazgos, compatibilidad y regresión se conservan como evidencia, no como planes paralelos. |
 | `auditoria_tecnica/.htaccess` | **Aislamiento HTTP** | `Require all denied` (Apache 2.4) / `Deny from all` (2.2) sobre toda la carpeta `auditoria_tecnica/` |
 
 ### A.2 Discrepancias resueltas entre documentos
 
 | Discrepancia | Resolución |
 |---|---|
-| Tres nomenclaturas (Etapas / Fases / «Fase 6 del plan general», que no existe) + Fases E0/A–G (`T-001`–`T-045`) de `plan_php8/` | Tabla de equivalencias unificada en la cabecera; «Fase 6» = Etapa 3-A |
+| Tres nomenclaturas (Etapas / Fases / «Fase 6 del plan general», que no existe) + Fases E0/A–G (`T-001`–`T-045`) del plan PHP 8 | Tabla de equivalencias unificada en la cabecera; «Fase 6» = Etapa 3-A |
 | Ubicación dispersa en raíz (`implementation_plan.md`, `DICTAMEN_TECNICO.md`) frente a `auditoria_tecnica/` | Todo consolidado dentro de `auditoria_tecnica/` y bloqueado por HTTP con `auditoria_tecnica/.htaccess` |
-| Versión objetivo PHP (`8.2+` en v1 vs `8.3/8.4` en v3 vs `8.5.12/8.4.27` en `plan_php8/`) | Mínimo **8.3**, objetivo **8.4** (o 8.5 si DreamHost lo ofrece y pasa 0.6; 8.2 solo escalón local hasta 31-dic-2026) |
-| Nombre del centralizador de correo (`lib/mail.php` en `plan_php8/` vs `lib/mailer.php` en v3) | Implementado como `lib/mailer.php` (`enviarCorreo()`) con PHPMailer 6.12.0 en Paso 0.5 |
+| Versión objetivo PHP (`8.2+` en v1 vs `8.3/8.4` en el plan integrado) | Mínimo **8.3**, objetivo **8.4** (o 8.5 si DreamHost lo ofrece y pasa 0.6; 8.2 solo escalón local hasta 31-dic-2026) |
+| Nombre del centralizador de correo (`lib/mail.php` propuesto vs `lib/mailer.php` implementado) | Implementado como `lib/mailer.php` (`enviarCorreo()`) con PHPMailer 6.12.0 en Paso 0.5 |
+| «Paso 0 implementado» frente a tareas de hosting aún abiertas | Se homologa como **implementación local completa de 0.4/0.5 y parcial de T-006/T-019/T-020**, no como cierre: T-002, T-003, T-005, T-010–T-018, la prueba SMTP y T-038–T-041 siguen pendientes de DreamHost/staging. |
 | Fase 1 sin párrafo introductorio (su «Alcance» arrancaba con viñetas huérfanas) | Restricciones recuperadas en la cabecera de la Etapa 1 |
 | La v1 no cubría las vulnerabilidades más graves del dictamen (endpoints sin autenticación, dump descargable, repositorio público, SQLi en login, precio por URL) | Matriz 1.1, 1-A y nueva 1-A bis |
 | Etapa 1 se titulaba «PDO y Checkout Físico» pero no tenía pasos de PDO ni de checkout | Nueva 1-A ter (PDO) y 3-C (checkout) |

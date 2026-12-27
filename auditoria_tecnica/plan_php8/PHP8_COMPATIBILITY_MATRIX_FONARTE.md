@@ -1,5 +1,5 @@
 # Anexo 2 — Matriz de compatibilidad PHP 8
-## Proyecto Fonarte Latino · complemento de `IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md`
+## Proyecto Fonarte Latino · evidencia técnica del `implementation_plan.md`
 
 > **Objetivo de destino:** PHP **8.5.x con parche ≥ 8.5.12** (alternativa aprobada: 8.4.27).
 > **Método:** análisis estático del código + `php -l` con PHP 8.2.12 + verificación de existencia
