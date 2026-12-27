@@ -1,5 +1,5 @@
 # Anexo 3 — Plan de pruebas de regresión
-## Proyecto Fonarte Latino · complemento de `IMPLEMENTATION_PLAN_PHP8_SEGURIDAD_FONARTE.md`
+## Proyecto Fonarte Latino · evidencia técnica del `implementation_plan.md`
 
 > **Contexto:** el repositorio **no tiene ninguna prueba automatizada** (0 archivos de test, 0 CI,
 > 0 configuración de PHPUnit para la aplicación). Este anexo construye la línea base desde cero:

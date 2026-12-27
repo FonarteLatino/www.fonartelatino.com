@@ -1,4 +1,5 @@
 
+<?php include_once("rutas_absolutas.php"); ?>
 <!-- Footer -->
 <div class="container" style="width: 100%; padding-right: 0px !important; padding-left: 0px !important; ">
 
@@ -15,7 +16,6 @@
 &nbsp;&nbsp;<a href="https://www.facebook.com/Fonarte/" target="new"  style="color:#FFF"><span class="fab fa-tiktok"></span></a>
 </p>
 
-<?php include_once("rutas_absolutas.php"); ?>
 <p>
 <a href="<?php echo $ruta_absoluta; ?>index.php" class="tipografia_pie">Home </a>
 | <a href="<?php echo $ruta_absoluta; ?>fonarte_latino.php" class="tipografia_pie">Fonarte Latino</a>
