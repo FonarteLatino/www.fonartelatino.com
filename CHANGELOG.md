@@ -3,12 +3,14 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
-## [Unreleased] - 2026-12-26
+## [Unreleased] - 2026-12-27
 
 ### Agregado
 - `auditoria_tecnica/.htaccess` con `Require all denied` / `Deny from all` para bloquear acceso HTTP directo a los documentos de auditoría y planes.
+- `config.example.php` como plantilla para overrides locales (`config.local.php`, ignorado por `.gitignore`) sin ensuciar los merges entre ramas.
 
 ### Cambiado
+- **Rutas agnósticas al ambiente (`rutas_absolutas.php` y `pie.php`):** Reemplazado el cálculo dependiente de `dirname($_SERVER['SCRIPT_NAME'])` por `obtenerRutaAbsoluta()` basado en `DOCUMENT_ROOT` vs `__DIR__` (soporta raíz de dominio `/`, subcarpeta de XAMPP `/www.fonartelatino.com/`, subdirectorios como `firelink/` y overrides opcionales vía `APP_URL` o `config.local.php`). En `pie.php`, movido `include_once("rutas_absolutas.php")` al inicio antes de usar `$ruta_absoluta` en el `<footer>`.
 - **Aislamiento y homologación documental:** Movidos `implementation_plan.md` (ahora v3.1) y `DICTAMEN_TECNICO.md` desde la raíz del proyecto hacia `auditoria_tecnica/`, quedando homologados entre sí y con el paquete `auditoria_tecnica/plan_php8/` (tabla de equivalencias de fases/tareas `T-001`–`T-045`, rutas actualizadas y estado de avance tras el Paso 0).
 
 ## [2.0.0] - 2026-12-02
