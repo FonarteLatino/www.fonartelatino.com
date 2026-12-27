@@ -351,13 +351,13 @@ do {
     <label class="control-label col-sm-2" for="" >Talla:</label>
     <div class="col-sm-10">
         <div class="checkbox">
-        <label><input type="checkbox" value="1" name="s" <?php if($row_Otros['s']==1){ ?>checked<?  } ?>>S</label>
+        <label><input type="checkbox" value="1" name="s" <?php if($row_Otros['s']==1){ ?>checked<?php } ?>>S</label>
         </div>
         <div class="checkbox">
-        <label><input type="checkbox" value="1" name="m" <?php if($row_Otros['m']==1){ ?>checked<?  } ?>>M</label>
+        <label><input type="checkbox" value="1" name="m" <?php if($row_Otros['m']==1){ ?>checked<?php } ?>>M</label>
         </div>
         <div class="checkbox disabled">
-        <label><input type="checkbox" value="1" name="l" <?php if($row_Otros['l']==1){ ?>checked<?  } ?>>L</label>
+        <label><input type="checkbox" value="1" name="l" <?php if($row_Otros['l']==1){ ?>checked<?php } ?>>L</label>
         </div>
     </div>
 </div>

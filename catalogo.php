@@ -38,6 +38,8 @@ function GetSQLValueString($theValue, $theType, $theDefinedValue = "", $theNotDe
  
 
 
+$totalRows_Productos = 0;
+
 //si existe una busqueda por letra
 if(isset($_GET['letra']))
 {
@@ -92,7 +94,7 @@ if(isset($_GET['letra']))
 	$row_Productos = mysqli_fetch_assoc($Productos);
 	$totalRows_Productos = mysqli_num_rows($Productos);
 }
-if(isset($_GET['categoria']) or $_GET['letra']==1)
+if(isset($_GET['categoria']) or (isset($_GET['letra']) && $_GET['letra']==1))
 {
 	   if(!isset($_GET['categoria']))
        {
@@ -205,7 +207,7 @@ if(isset($_GET['categoria']) or $_GET['letra']==1)
 				{
 					?><p class="page-header">C&aacute;talogo&nbsp;<small>&nbsp;</small></p><?php
 				}
-				else
+				elseif(isset($_GET['categoria']))
 				{
 					//muestra categoria correspondiente
 					mysqli_select_db($conexion,$database_conexion);
@@ -351,6 +353,3 @@ j.garcia.e1987@gmail.com
 </body>
 
 </html>
-<?php
-mysql_free_result($Productos);
-?>

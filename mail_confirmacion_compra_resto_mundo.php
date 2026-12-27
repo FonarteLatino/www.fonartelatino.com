@@ -1,5 +1,5 @@
 <?php
-require_once 'PHPMailer/PHPMailerAutoload.php';
+require_once 'lib/mailer.php';
 require_once 'configuraciones_email.php';
 require_once 'rutas_absolutas.php';
 
@@ -91,39 +91,6 @@ if($row_DatosPedido['cupon_aplicado']!='')//si uso cupon de descuento
 
 
  
-$mail = new PHPMailer;
-//Tell PHPMailer to use SMTP
-$mail->isSMTP();
-//Enable SMTP debugging
-// 0 = off (for production use)
-// 1 = client messages
-// 2 = client and server messages
-$mail->SMTPDebug = 0;
-
-$mail->Debugoutput = 'html';
-
-$mail->Host = $protocolo;
-
-$mail->Port = $puerto;
-
-//$mail->SMTPSecure = 'ssl';
-
-$mail->SMTPAuth = true;
-
-$mail->Username = $de;
-
-$mail->Password = $psw_de;
-
-$mail->setFrom($de, $de_mascara);
-
-
-$mail->addAddress($_SESSION['USUARIO_ECOMMERCE']['email'], '');
-
-$mail->Subject = $asunto2;
-
-
-
-
 $foo = '
 <div class="col-sm-12" style="text-align:center;background-color: #eee;padding-top: 5px; padding-bottom: 5px;">
 <img src="img/fonarte-logo.png" width="80" height="75" alt="Fonarte Latino"><br>
@@ -208,14 +175,7 @@ $foo .='<tr>
 
 
 
-$mail->MsgHTML($foo);
-//send the message, check for errors
-if (!$mail->send()) {
-	echo "error al enviar ";
-    return false;
-} else {
-     return true;
-}
+return enviarCorreo($_SESSION['USUARIO_ECOMMERCE']['email'], $asunto2, $foo);
    
 
 

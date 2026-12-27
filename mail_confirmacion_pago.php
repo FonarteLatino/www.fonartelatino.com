@@ -1,46 +1,7 @@
 <?php
-require_once 'PHPMailer/PHPMailerAutoload.php';
+require_once 'lib/mailer.php';
 require_once 'configuraciones_email.php';
 require_once 'rutas_absolutas.php';
-
-$mail = new PHPMailer;
-
-
-//Tell PHPMailer to use SMTP
-$mail->isSMTP();
-//Enable SMTP debugging
-// 0 = off (for production use)
-// 1 = client messages
-// 2 = client and server messages
-$mail->SMTPDebug = 0;
-
-$mail->Debugoutput = 'html';
-
-$mail->Host = $protocolo;
-
-$mail->Port = $puerto;
-
-//$mail->SMTPSecure = 'ssl';
-
-$mail->SMTPAuth = true;
-
-//correo de quien envia
-$mail->Username = $de;
-
-//password de quien envia
-$mail->Password = $psw_de;
-
-
-$mail->setFrom($de, $de_mascara);
-
-
-$mail->addAddress($correo_comprador, '');
-$mail->AddBCC ( $respaldo_mail_admin ); 
-
-
-$mail->Subject = $asunto3;
-
-
 
 if(isset($_GET['id_pedido']))
 {
@@ -84,20 +45,9 @@ ENV&Iacute;O <span style="color:#66BB6A; font-size:12px;">(EN PROCESO)</span>
 
 ';  
 
-
-$mail->MsgHTML($cuerpo);
-//send the message, check for errors
-if (!$mail->send()) {
-	echo "error al enviar ";
-    return false;
-} else {
-     return true;
-}
-   
-
-
-
-
+return enviarCorreo($correo_comprador, $asunto3, $cuerpo, [
+    'bcc' => $respaldo_mail_admin,
+]);
 ?>
 
 

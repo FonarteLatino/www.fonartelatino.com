@@ -1,0 +1,11 @@
+{
+    "name": "fonartelatino/sitio-web",
+    "description": "Sitio web y tienda en linea de Fonarte Latino",
+    "type": "project",
+    "require": {
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,41 +1,7 @@
 <?php
-require_once 'PHPMailer/PHPMailerAutoload.php';
+require_once 'lib/mailer.php';
 require_once 'configuraciones_email.php';
 require_once 'rutas_absolutas.php';
-
-$mail = new PHPMailer;
-
-
-//Tell PHPMailer to use SMTP
-$mail->isSMTP();
-//Enable SMTP debugging
-// 0 = off (for production use)
-// 1 = client messages
-// 2 = client and server messages
-$mail->SMTPDebug = 0;
-
-$mail->Debugoutput = 'html';
-
-$mail->Host = $protocolo;
-
-$mail->Port = $puerto;
-
-//$mail->SMTPSecure = 'ssl';
-
-$mail->SMTPAuth = true;
-
-$mail->Username = $de;
-
-$mail->Password = $psw_de;
-
-$mail->setFrom($de, $de_mascara);
-
-
-$mail->addAddress($_POST['email'], '');
-
-
-$mail->Subject = $asunto;
-
 
 $cuerpo= '
 
@@ -70,20 +36,7 @@ FONARTE LATINO
 
 ';  
 
-
-$mail->MsgHTML($cuerpo);
-//send the message, check for errors
-if (!$mail->send()) {
-	echo "error al enviar ";
-    return false;
-} else {
-     return true;
-}
-   
-
-
-
-
+return enviarCorreo($_POST['email'], $asunto, $cuerpo);
 ?>
 
 

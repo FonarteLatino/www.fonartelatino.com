@@ -309,7 +309,7 @@ $totalRows_endetalle = mysqli_num_rows($endetalle);
  <p class="subtitulo_carrusel_index subtitulo_lanzamientos">LANZAMIENTOS</p> 
 <div class="carrusel_index" >
 <?php
-do
+while ($row_lanzamientos)
 {
 ?>
 
@@ -348,8 +348,9 @@ do
     
 </div>
 
-<?php	
-}while($row_lanzamientos = mysqli_fetch_assoc($lanzamientos));
+<?php
+$row_lanzamientos = mysqli_fetch_assoc($lanzamientos);
+}
 ?>
 </div>
 
@@ -362,7 +363,7 @@ do
  <p class="subtitulo_carrusel_index subtitulo_novedades">NOVEDADES</p> 
 <div class="carrusel_index" >
 <?php
-do
+while ($row_novedades)
 {
 ?>
 
@@ -398,8 +399,9 @@ do
     
 </div>
 
-<?php	
-}while($row_novedades = mysqli_fetch_assoc($novedades));
+<?php
+$row_novedades = mysqli_fetch_assoc($novedades);
+}
 ?>
 </div>
 
@@ -417,7 +419,7 @@ do
  <p class="subtitulo_carrusel_index subtitulo_discoDeLaSemana">DISCO DE LA SEMANA</p> 
 <div class="carrusel_index" >
 <?php
-do
+while ($row_disco_semana)
 {
 ?>
 
@@ -452,8 +454,9 @@ do
     
 </div>
 
-<?php	
-}while($row_disco_semana = mysqli_fetch_assoc($disco_semana))
+<?php
+$row_disco_semana = mysqli_fetch_assoc($disco_semana);
+}
 ?>
 </div>
 
@@ -462,10 +465,10 @@ do
  
    <!-- =========================== inicio de DISCO DE LA SEMANA =========================== -->   
  
- <p class="subtitulo_carrusel_index subtitulo_enDetalle" style="text-transform:uppercase">EN DETALLE <?php echo utf8_encode(utf8_decode($row_endetalle['artista'])); ?></p> 
+ <p class="subtitulo_carrusel_index subtitulo_enDetalle" style="text-transform:uppercase">EN DETALLE <?php echo utf8_encode(utf8_decode($row_endetalle['artista'] ?? '')); ?></p> 
 <div class="carrusel_index" >
 <?php
-do
+while ($row_endetalle)
 {
 ?>
 
@@ -501,8 +504,9 @@ do
     
 </div>
 
-<?php	
-}while($row_endetalle = mysqli_fetch_assoc($endetalle));
+<?php
+$row_endetalle = mysqli_fetch_assoc($endetalle);
+}
 ?>
 </div>
 
@@ -602,7 +606,4 @@ j.garcia.e1987@gmail.com
 </body>
 
 </html>
-<?php
-mysql_free_result($lanzamientos);
-?>
 

@@ -1,77 +1,33 @@
 <?php
-require_once 'PHPMailer/PHPMailerAutoload.php';
-require_once 'configuraciones_email.php';
-require_once 'rutas_absolutas.php';
+require_once 'lib/mailer.php';
 
-$mail = new PHPMailer;
+$correo = 'j.garcia.e1987@gmail.com';
 
+$cabecera= "imprime los 10 primeros numeros ";
 
-//Tell PHPMailer to use SMTP
-$mail->isSMTP();
-//Enable SMTP debugging
-// 0 = off (for production use)
-// 1 = client messages
-// 2 = client and server messages
-$mail->SMTPDebug = 0;
+$numeros=0;
+for($i=1;$i<=10;$i++)
+{
+	$i;
 
-$mail->Debugoutput = 'html';
+$arreglo = array(
+    "foo" => "bar",
+    "bar" => "foo",
+);
 
-//Set the hostname of the mail server
-$mail->Host = "sub4.mail.dreamhost.com";
-//Set the SMTP port number - likely to be 25, 465 or 587
-$mail->Port = 587;
+var_dump($arreglo);
 
-
-
-$mail->SMTPAuth = true;
-
-//correo de quien envia
-$mail->Username = 'no-reply@fonartelatino.com';
-
-//password de quien envia
-$mail->Password = 'fon010117lat';
-
-
-$mail->setFrom($de, $de_mascara);
-
-
-$mail->addAddress('j.garcia.e1987@gmail.com', '');
-
-
-$mail->Subject = 'qwerty';
-
-
-$cuerpo= '
-
-<div class="col-sm-12" style="text-align:center;background-color: #eee;padding-top: 10px; padding-bottom: 10px;">
-<img src="img/fonarte-logo.png" width="80" height="75" alt="Fonarte Latino"><br>
-</div>
-
-<div class="col-sm-12" style="text-align:center;padding-top: 10px; padding-bottom: 10px;">
-<h2>&#161;PEDIDO NUEVOjavier prueba!</h2><br />
-
-</div>
-
-
-
-
-';  
-
-
-$mail->MsgHTML($cuerpo);
-//send the message, check for errors
-if (!$mail->send()) {
-	echo "error al enviar ";
-    return false;
-} else {
-     return true;
 }
-   
 
+$pie=" fin de email";
 
-
-
+return enviarCorreo($correo, 'PRUEBA PHP EN CORREO', $cuerpo ?? '', [
+    'host' => 'smtp.gmail.com',
+    'port' => 465,
+    'smtp_secure' => 'ssl',
+    'username' => 'javier.garcia@axisdigital.com.mx',
+    'password' => '6arcia3.',
+    'from' => 'javier.garcia@axisdigital.com.mx',
+    'from_name' => 'Contacto Fonarte',
+]);
 ?>
-
-
-

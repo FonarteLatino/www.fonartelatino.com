@@ -3,6 +3,32 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [Unreleased] - 2026-12-26
+
+### Agregado
+- `auditoria_tecnica/.htaccess` con `Require all denied` / `Deny from all` para bloquear acceso HTTP directo a los documentos de auditoría y planes.
+
+### Cambiado
+- **Aislamiento y homologación documental:** Movidos `implementation_plan.md` (ahora v3.1) y `DICTAMEN_TECNICO.md` desde la raíz del proyecto hacia `auditoria_tecnica/`, quedando homologados entre sí y con el paquete `auditoria_tecnica/plan_php8/` (tabla de equivalencias de fases/tareas `T-001`–`T-045`, rutas actualizadas y estado de avance tras el Paso 0).
+
+## [2.0.0] - 2026-12-02
+
+### Agregado
+- `composer.json` con dependencia `phpmailer/phpmailer` (`^6.9`, instalada v6.12.0 en `vendor/`) para compatibilidad con PHP 8.
+- Centralizador de envío de correo `lib/mailer.php` (`obtenerConfiguracionSmtp()` y `enviarCorreo()`) usando `PHPMailer\PHPMailer\PHPMailer` con manejo de excepciones y validación de direcciones.
+
+### Cambiado
+- **Paso 0.5 (PHPMailer 5.2.16 → 6.x):** Migrados los 14 archivos de envío de correo (`email_comentario_enviado.php`, `email_comentario_recibido.php`, `email_prueba.php`, `email_respaldo.php`, `mail_compra_deposito_bancario.php`, `mail_confirmacion_compra.php`, `mail_confirmacion_compra_respaldo.php`, `mail_confirmacion_compra_resto_mundo.php`, `mail_confirmacion_pago.php`, `mail_confirmacion_pago_2.php`, `mail_gracias_registro.php`, `mail_gracias_registro_respaldo.php`, `mail_nuevo_pedido_admin.php` y `prueba.php`) para usar `lib/mailer.php` en lugar de `PHPMailer/PHPMailerAutoload.php`.
+- **Paso 0.4 (PHP-006):** Convertidos los 4 bloques `do...while` de `index.php` (`lanzamientos`, `novedades`, `disco_semana`, `endetalle`) a `while ($row_...)` con protección `?? ''` en `$row_endetalle['artista']`; protegidos los accesos a `$_GET['letra']` y `$_GET['categoria']` e inicializado `$totalRows_Productos` en `catalogo.php`.
+
+### Corregido
+- **Paso 0.4 (PHP-002):** Reemplazadas las 3 etiquetas cortas `<?` por `<?php` en `admin_ver_producto_otro.php` (tallas S, M, L).
+- **Paso 0.4 (PHP-003 y limpieza `mysql_*`):** Actualizado `GetSQLValueString` a `mysqli_real_escape_string($conexion, (string)$theValue)` con `global $conexion;` en `admin_precio_envios.php`, `analytic.php` y `bienvenida.php`; eliminada la definición duplicada de `GetSQLValueString` en `admin_precio_envios.php` y `admin_precios.php`; corregido `mysql_error($conexion)` a `mysqli_error($conexion)` en `menu_admin.php`.
+
+### Eliminado
+- **Paso 0.4 (PHP-001):** Eliminadas las 4 llamadas fatales a `mysql_free_result()` en `index.php`, `catalogo.php` y `otros.php`.
+- **Paso 0.4 / 0.5 (MNT-007):** Eliminado el directorio obsoleto `PHPMailer/` 5.2.16 (incluyendo `PHPMailer/extras/htmlfilter.php` y `PHPMailer/PHPMailerAutoload.php`).
+
 ## [1.0.0] - 2026-07-16
 
 ### Estado Actual del Proyecto (Auditoría Inicial)

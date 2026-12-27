@@ -245,8 +245,3 @@ j.garcia.e1987@gmail.com
 </body>
 
 </html>
-<?php
-mysql_free_result($QueryPaginacion);
-
-mysql_free_result($Otros);
-?>
