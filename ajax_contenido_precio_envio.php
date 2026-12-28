@@ -1,4 +1,9 @@
-<?php require_once('Connections/conexion.php'); ?>
+<?php
+require_once __DIR__ . '/lib/security.php';
+fonarte_require_panel_session();
+fonarte_require_get_post_with_csrf();
+require_once('Connections/conexion.php');
+?>
 <?php
 if (!function_exists("GetSQLValueString")) {
 function GetSQLValueString($theValue, $theType, $theDefinedValue = "", $theNotDefinedValue = "") 
@@ -80,6 +85,7 @@ $totalRows_DatosPrecio = mysqli_num_rows($DatosPrecio);
 
 <input type="hidden" name="id_envio" value="<?php echo  $_GET['id_precio_envio']; ?>" >
 <input type="hidden" name="MM_update" value="form1">
+<?php echo fonarte_csrf_field(); ?>
 <div class="form-group">
     <label>Precio:</label>
     <input type="text" class="form-control" name="precio" id="" value="<?php echo $row_DatosPrecio['precio']; ?>" required >

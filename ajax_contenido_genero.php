@@ -1,4 +1,9 @@
-<?php require_once('Connections/conexion.php'); ?>
+<?php
+require_once __DIR__ . '/lib/security.php';
+fonarte_require_panel_session();
+fonarte_require_get_post_with_csrf();
+require_once('Connections/conexion.php');
+?>
 <?php
 if (!function_exists("GetSQLValueString")) {
 function GetSQLValueString($theValue, $theType, $theDefinedValue = "", $theNotDefinedValue = "") 
@@ -89,6 +94,7 @@ $totalRows_Genero = mysqli_num_rows($Genero);
     <input type="text" name="nombre" class="form-control" value="<?php echo $row_Genero['nombre']; ?>" id="" required>
     <input type="hidden" name="id" value="<?php echo $_GET['id_genero'] ?>">
 	<input type="hidden" name="MM_update" value="form1">
+    <?php echo fonarte_csrf_field(); ?>
     </div>
 
 </div>

@@ -1,3 +1,13 @@
+<?php
+require_once __DIR__ . '/lib/security.php';
+fonarte_require_panel_level(1);
+fonarte_require_get();
+
+$idPedido = filter_var($_GET['id_pedido'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($idPedido === false) {
+  fonarte_security_abort(400, 'Identificador de pedido inválido.');
+}
+?>
 <?php 
 if (!isset($_SESSION)) {
   session_start();
@@ -51,10 +61,13 @@ if (!((isset($_SESSION['MM_Username_Panel'])) && (isAuthorized("",$MM_authorized
 
 //datos PEDIDO
 mysqli_select_db($conexion,$database_conexion);
-$query_Pedido = "SELECT * from pedido where id=".$_GET['id_pedido'];
+$query_Pedido = "SELECT * from pedido where id=".$idPedido;
 $Pedido = mysqli_query($conexion,$query_Pedido) or die(mysqli_error($conexion));
 $row_Pedido = mysqli_fetch_assoc($Pedido);
 $totalRows_Pedido = mysqli_num_rows($Pedido);
+if (!$row_Pedido) {
+  fonarte_security_abort(404, 'El pedido solicitado no existe.');
+}
 
 //si el pedido aun no esta en estatus de PAGADO no permite ver la estampa
 if($row_Pedido['estatus']!=3)
@@ -126,7 +139,7 @@ pedido_productos.fecha_hora
 FROM
 pedido
 INNER JOIN pedido_productos ON pedido.id = pedido_productos.id_pedido
-where id_pedido=".$_GET['id_pedido'];
+where id_pedido=".$idPedido;
 $Productos = mysqli_query($conexion,$query_Productos) or die(mysqli_error($conexion));
 $row_Productos = mysqli_fetch_assoc($Productos);
 $totalRows_Productos = mysqli_num_rows($Productos);
@@ -198,7 +211,7 @@ $totalRows_Productos = mysqli_num_rows($Productos);
 <!-- ============================================================================= --> 
 <div class="row">
     <div class="col-sm-12" style="border:1px solid #000000;">
-    <p style="padding-top:6px;">N&uacute;mero de Pedido: #<?php echo $_GET['id_pedido']; ?></p>
+    <p style="padding-top:6px;">N&uacute;mero de Pedido: #<?php echo $idPedido; ?></p>
     </div>
 </div>
 

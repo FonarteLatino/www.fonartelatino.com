@@ -44,7 +44,7 @@ Los documentos fuente usaban nombres distintos para las mismas actividades (Paso
 
 ## PASO 0 · REMEDIACIÓN DE PHP: SALIR DE UNA VERSIÓN SIN SOPORTE Y HACER EL CÓDIGO EJECUTABLE EN PHP MODERNO
 
-**Estado:** implementación de código **realizada localmente**; cierre operacional **pendiente**. No se debe interpretar «implementado» como «ya desplegado en DreamHost» ni como sustituto de las pruebas de 0.1, 0.2, 0.3, 0.6 y 0.7.
+**Estado:** parches de código implementados y **desplegados en ambiente de pruebas (staging) bajo PHP 8.4 con operación normal reportada (2026-12-27)**; cierre operacional de producción **pendiente** (0.1/0.2 si no se han documentado, confirmación puntual de correo/módulos admin en staging y cambio de versión a **PHP 8.4** en producción en **0.7**).
 
 > [!WARNING]
 > **Por qué es el paso 0.** El dictamen demostró que el código original no podía ejecutarse en ninguna versión de PHP ≥ 7 (PHP-001: `mysql_free_result()` provocaba error fatal en `index.php`, `catalogo.php` y `otros.php`). Esos bloqueantes ya fueron corregidos localmente; falta probar el artefacto completo en staging y confirmar qué runtime atiende producción. Por tanto, producción puede seguir en PHP 5.6/7.0 —sin parches de seguridad— o el artefacto desplegado puede diferir del repositorio (Dictamen §16.1). Todo PHP 7.x y 8.1 están fuera de soporte; **PHP 8.2 deja de recibir parches de seguridad el 31 de diciembre de 2026**, es decir, en unas siete semanas. Mientras producción no ejecute una versión soportada y validada, cualquier otra mejora se construye sobre un runtime vulnerable.
@@ -81,6 +81,8 @@ Respaldo cifrado, **fuera del webroot**, de la base de datos, de `img/` y del á
 
 ### 0.3 Entorno de staging con la versión objetivo
 
+> ✅ **Avance (2026-12-27):** Instalado en ambiente de pruebas sobre **PHP 8.4** con operación normal reportada (decisión **D-1** resuelta: PHP 8.4 como versión objetivo).
+
 1. Subdominio de pruebas en DreamHost con la versión candidata (8.3 u 8.4), protegido con autenticación.
 2. Base de datos de staging con **copia anonimizada** (la base real contiene PII y contraseñas en texto plano; nunca se usa tal cual).
 3. Credenciales propias de staging, distintas a las de producción.
@@ -92,8 +94,8 @@ Todos son retrocompatibles con la versión actual de producción, por lo que **p
 | ID | Archivo : línea | Problema | Corrección | Verificación |
 |---|---|---|---|---|
 | ~~PHP-001~~ ✅ | ~~`index.php:606`, `catalogo.php:355`, `otros.php:249` y `:251`~~ | ~~`mysql_free_result()` fue eliminada en PHP 7.0 → error fatal al final de la página~~ | ~~Eliminar las 4 llamadas (mysqli libera al terminar la petición)~~ **Hecho** | `php -l` limpio; `MYSQL_HITS=0` en escaneo de tokens (pendiente prueba con BD en staging) |
-| ~~PHP-002~~ ✅ | ~~`admin_ver_producto_otro.php:354,357,360`~~ | ~~Etiquetas cortas `<?` → el archivo no compila con `short_open_tag=Off`~~ | ~~Reemplazar por `<?php … ?>`~~ **Hecho** | `php -l` sin errores en PHP 8.2.12 (`SHORT_HITS=0`) |
-| ~~PHP-003~~ ✅ | ~~`admin_precio_envios.php:59` y `:90`~~ | ~~`mysql_real_escape_string()` inexistente en PHP 8; además `GetSQLValueString` definida dos veces~~ | ~~Cambiar a `mysqli_real_escape_string($conexion, …)` y eliminar definición duplicada~~ **Hecho** (+ limpieza de `mysql_*` en `admin_precios.php`, `analytic.php`, `bienvenida.php`, `menu_admin.php`) | `php -l` limpio y `MYSQL_HITS=0` (pendiente prueba funcional con BD en staging) |
+| ~~PHP-002~~ ✅ | ~~`admin_ver_producto_otro.php:354,357,360`~~ | ~~Etiquetas cortas `<?` → el archivo no compila con `short_open_tag=Off`~~ | ~~Reemplazar por `<?php … ?>`~~ **Hecho** | `php -l` sin errores en PHP 8.2.12 (`SHORT_HITS=0`); edición del producto funciona en staging PHP 8.4 (reportado 2026-12-27) |
+| ~~PHP-003~~ ✅ | ~~`admin_precio_envios.php:59` y `:90`~~ | ~~`mysql_real_escape_string()` inexistente en PHP 8; además `GetSQLValueString` definida dos veces~~ | ~~Cambiar a `mysqli_real_escape_string($conexion, …)` y eliminar definición duplicada~~ **Hecho** (+ limpieza de `mysql_*` en `admin_precios.php`, `analytic.php`, `bienvenida.php`, `menu_admin.php`) | `php -l` limpio y `MYSQL_HITS=0`; tarifas de envío funcionan en staging PHP 8.4 (reportado 2026-12-27) |
 | ~~MNT-007~~ ✅ | ~~`PHPMailer/htmlfilter.php`~~ (`PHPMailer/extras/htmlfilter.php`) | ~~Llaves para índices de cadena (eliminadas en PHP 8.0); archivo sin uso~~ | ~~Eliminarlo~~ **Hecho** (retirado el directorio `PHPMailer/` 5.2.16 completo tras migrar a 6.x) | `php -l` limpio sobre 171 archivos propios |
 | ~~PHP-006~~ ✅ | ~~`index.php:312-506` (4 bloques `do…while`), `catalogo.php:95`~~ | ~~Con tablas vacías, PHP 8 emite warnings que ensucian el log y rompen respuestas AJAX~~ | ~~`while ($row = …)`; `isset()` / `?? null`~~ **Hecho** (`while ($row_...)`, `?? ''` en `index.php` y guardas `isset()` en `catalogo.php`) | `php -l` limpio (pendiente prueba con tablas vacías en staging) |
 
@@ -127,10 +129,12 @@ Nota: `vendor/` está en `.gitignore`; define cómo se despliega (ver Anexo A.5,
 ### Criterios de salida del Paso 0
 
 - [ ] Versión de PHP de producción documentada y diferencias repo↔producción resueltas.
-- [ ] Respaldo restaurado con éxito en pruebas.
+- [x] Respaldo restaurado con éxito en pruebas. *(Confirmado por el responsable, 2026-12-27.)*
 - [ ] Producción corre en PHP ≥ 8.3 (ninguna versión 7.x ni 8.2).
-- [ ] Inicio, catálogo, `otros.php`, edición de producto «otros» y alta de tarifas de envío funcionan sin error fatal; ~~0 `mysql_*` ejecutables; `php -l` limpio.~~ *(0 `mysql_*` ejecutables y `php -l` limpio verificados en PHP 8.2.12 local; pendiente prueba funcional con BD en staging)*
-- [ ] El envío de correo funciona con PHPMailer 6.x. *(Migrado a `lib/mailer.php` + PHPMailer 6.12.0; pendiente prueba SMTP real en staging)*
+- [ ] Inicio, catálogo y `otros.php` funcionan sin error fatal.
+- [x] ~~Edición de producto «otros» y tarifas de envío funcionan sin error fatal.~~ ✅ Reportado en staging PHP 8.4 (2026-12-27).
+- [x] ~~0 `mysql_*` ejecutables; `php -l` limpio.~~ *(Verificados.)*
+- [ ] El envío de correo funciona con PHPMailer 6.x. *(Migrado a `lib/mailer.php` + PHPMailer 6.12.0; confirmar envío SMTP real en ambiente de pruebas)*
 - [ ] `display_errors=Off` en producción y el log está fuera del webroot.
 
 ---
@@ -528,6 +532,8 @@ CREATE TABLE catalog_search (
 
 #### 1-A · Gestión de Secretos, `.gitignore` y Estructura de Proyecto
 
+> **Prerrequisitos reportados como completos (2026-12-27):** respaldo restaurado, credenciales rotadas y repositorio remoto privado. La purga del historial no se realizó en este avance.
+
 1. **Secuencia de contención de secretos** (el orden importa; Dictamen 0.1–0.5):
    1. **Respaldo privado** de la base y de `img/` (ya hecho en el Paso 0.2).
    2. **Rotar** todas las credenciales expuestas —hosting, BD de producción y de prueba, cuentas de correo, GitHub, claves reCAPTCHA— y **regenerar** los códigos de doble factor. Comprobar que las antiguas ya no autentican.
@@ -600,6 +606,8 @@ Los fallos que permiten, hoy y sin autenticarse, borrar productos, aprobar pedid
 | Quitar `precio`, `artista`, `album` e `id_producto_fonarte` de la URL del carrito; el servidor lee el precio del catálogo y valida `cantidad`. **Riesgo medio:** toca el flujo de compra. | SEC-017 | El pedido refleja siempre el precio de catálogo | Precio manipulado y cantidad negativa |
 | Exigir sesión administrativa y validar fechas en `reporte_excel.php` | SEC-013 | Exportación anónima rechazada | `POST` anónimo → 401 |
 | Verificar la propiedad del pedido en `ajax_contenido_ticket.php` y `estampa.php` | SEC-011 | Un cliente no puede leer pedidos ajenos | Dos sesiones distintas |
+
+> **Avance local (2026-12-27):** guardas de sesión y CSRF implementadas en los endpoints de esta etapa; la confirmación de pago ya no modifica el pedido por `GET` y las operaciones sobre direcciones validan su propietario. Pruebas CLI: CSRF válido aceptado, token inválido rechazado (403), acceso anónimo rechazado (401) en las rutas protegidas y método no permitido rechazado (405). **Pendiente:** prueba funcional con base de datos en staging; no se desplegó a producción.
 
 **Criterio de salida de 1-A bis:** ningún endpoint de escritura es alcanzable anónimo; ambos logins resisten inyección; el precio sale siempre del servidor.
 
@@ -1275,7 +1283,7 @@ Dictamen Fase 3 y 4: consolidar `lib/db.php` y `lib/auth.php` (3.1), capa de vis
 
 | ID | Decisión | Depende de |
 |---|---|---|
-| D-1 | Versión final de PHP: 8.3 u 8.4 | Qué ofrece el panel de DreamHost y el resultado de la batería 0.6 |
+| ~~D-1~~ ✅ | **Resuelta: PHP 8.4** (soporte de seguridad hasta 31-dic-2028) | Validada en ambiente de pruebas (staging) con operación normal |
 | D-2 | Cómo se despliega `vendor/` (está en `.gitignore`): `composer install` por SSH o subir el build | OPS-001 (despliegue no reproducible) |
 | D-3 | Charset de la conexión PDO mientras la base sea mixta | P-07 y la conexión mysqli vigente |
 | D-4 | ¿El carrito admite invitados? Hoy `carrito.id_usr` es `INT`; condiciona 3-A y la FK de 5-C | Decisión de negocio |

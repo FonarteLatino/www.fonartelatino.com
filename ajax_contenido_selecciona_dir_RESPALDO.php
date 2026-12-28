@@ -1,6 +1,11 @@
 <?php
-if (!isset($_SESSION)) {
-  session_start();
+require_once __DIR__ . '/lib/security.php';
+fonarte_require_customer_session();
+fonarte_require_get_post_with_csrf();
+$idUsuario = (int) $_SESSION['USUARIO_ECOMMERCE']['id'];
+$idDireccion = filter_var($_GET['id_dir2'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($idDireccion === false) {
+  fonarte_security_abort(400, 'Identificador de dirección inválido.');
 }
 require_once('Connections/conexion.php'); 
 
@@ -47,10 +52,13 @@ if (isset($_SERVER['QUERY_STRING'])) {
 
 //existen direcciones de este usuario
 mysqli_select_db($conexion,$database_conexion);
-$query_Direccion = "SELECT * FROM direcciones where id=".$_GET['id_dir2'];
+$query_Direccion = "SELECT * FROM direcciones WHERE id=".$idDireccion." AND id_usr=".$idUsuario;
 $Direccion  = mysqli_query($conexion,$query_Direccion) or die(mysqli_error($conexion));
 $row_Direccion  = mysqli_fetch_assoc($Direccion );
 $totalRows_Direccion  = mysqli_num_rows($Direccion );
+if (!$row_Direccion) {
+  fonarte_security_abort(404, 'La dirección no existe o no pertenece a la cuenta.');
+}
 
 
 
@@ -97,7 +105,7 @@ if(isset($_POST['insert_dir']) and ($_POST['insert_dir']==1))
 		// genera numero de pedido
 		$insertSQL = sprintf("INSERT INTO pedido (id_usuario, id_direccion, forma_pago, precio_envio, estatus, descripcion_estatus, fecha, hora) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
 		GetSQLValueString($_SESSION['USUARIO_ECOMMERCE']['id'], "int"),
-		GetSQLValueString($_POST['id_direccion'], "int"),
+		GetSQLValueString($idDireccion, "int"),
 		GetSQLValueString('NA', "text"),
 		GetSQLValueString($row_CostoEnvio['precio'], "int"),
 		GetSQLValueString(1, "int"),
@@ -119,7 +127,7 @@ if(isset($_POST['insert_dir']) and ($_POST['insert_dir']==1))
 	else
 	{
 		$updateSQL = sprintf("UPDATE pedido SET id_direccion=%s WHERE id=%s",
-		GetSQLValueString($_GET['id_dir2'], "int"),
+		GetSQLValueString($idDireccion, "int"),
 		GetSQLValueString($_SESSION['PEDIDO_NUEVO'], "int"));
 		
 		mysqli_select_db($conexion,$database_conexion);
@@ -224,7 +232,7 @@ if(isset($_POST['insert_dir']) and ($_POST['insert_dir']==1))
 ?>
 <div class="modal-header">
   <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-  <h4 class="modal-title" id="myModalLabel" style="color:#244e58;">#<?php echo $_GET['id_dir2']; ?>&nbsp;&nbsp;&#191;Seleccionar esta direcci&oacute;n?</h4>
+  <h4 class="modal-title" id="myModalLabel" style="color:#244e58;">#<?php echo $idDireccion; ?>&nbsp;&nbsp;&#191;Seleccionar esta direcci&oacute;n?</h4>
 </div>
 <div class="modal-body">
   <?php
@@ -242,11 +250,12 @@ echo "<br>TELEFONO: ".utf8_encode(utf8_decode($row_Direccion['tel_recibe']));
 ?>
 
 </div>
-<form action="ajax_contenido_selecciona_dir.php?id_dir2=<?php echo $_GET['id_dir2']; ?>" method="post">
+<form action="ajax_contenido_selecciona_dir.php?id_dir2=<?php echo $idDireccion; ?>" method="post">
   <div class="modal-footer">
     <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i>&nbsp;No</button>
     <input type="hidden" name="insert_dir" value="1">
-    <input type="hidden" name="id_direccion" value="<?php echo $_GET['id_dir2']; ?>">
+    <input type="hidden" name="id_direccion" value="<?php echo $idDireccion; ?>">
+    <?php echo fonarte_csrf_field(); ?>
     <button type="submit" class="btn btn-primary"  style="background-color:#244e58; border:#244e58;"><i class="fa fa-check" aria-hidden="true"></i>&nbsp;Si</button>
   </div>
 </form>

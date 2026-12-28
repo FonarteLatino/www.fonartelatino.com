@@ -1,5 +1,14 @@
-<?php require_once('Connections/conexion.php'); ?>
 <?php
+require_once __DIR__ . '/lib/security.php';
+fonarte_require_panel_level(1);
+fonarte_require_get_post_with_csrf();
+
+$idPedido = filter_var($_GET['id_pedido'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($idPedido === false) {
+	fonarte_security_abort(400, 'Identificador de pedido inválido.');
+}
+require_once('Connections/conexion.php');
+
 if (!function_exists("GetSQLValueString")) {
 function GetSQLValueString($theValue, $theType, $theDefinedValue = "", $theNotDefinedValue = "") 
 {
@@ -64,7 +73,7 @@ FROM
 pedido
 LEFT JOIN pedido_productos ON pedido.id = pedido_productos.id_pedido
 LEFT JOIN envios ON pedido.id_envio = envios.id
-where pedido.id=".$_GET['id_pedido'];
+where pedido.id=".$idPedido;
 $ProductosPedidos = mysqli_query($conexion,$query_ProductosPedidos) or die(mysqli_error($conexion));
 $row_ProductosPedidos = mysqli_fetch_assoc($ProductosPedidos);
 $totalRows_ProductosPedidos = mysqli_num_rows($ProductosPedidos);
@@ -97,10 +106,13 @@ FROM
 pedido
 LEFT JOIN pedido_productos ON pedido.id = pedido_productos.id_pedido
 LEFT JOIN productos ON productos.id = pedido_productos.id_producto
-where pedido.id=".$_GET['id_pedido'];
+where pedido.id=".$idPedido;
 $ProductosPedidos2 = mysqli_query($conexion,$query_ProductosPedidos2) or die(mysqli_error($conexion));
 $row_ProductosPedidos2 = mysqli_fetch_assoc($ProductosPedidos2);
 $totalRows_ProductosPedidos2 = mysqli_num_rows($ProductosPedidos2);
+if (!$row_ProductosPedidos2) {
+	fonarte_security_abort(404, 'El pedido solicitado no existe.');
+}
 
 //datos de envio
 
@@ -146,25 +158,37 @@ if(isset($row_DatosCupon['descuento']))
 
 
 //modifica el estatus cuando el pedido ya fue pagado
-if(isset($_GET['pagado']) and ($_GET['pagado']==1))
+if (
+	($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+	&& isset($_POST['pagado'])
+	&& $_POST['pagado'] === '1'
+)
 {
+	if ((int) $row_ProductosPedidos2['estatus'] !== 2) {
+		fonarte_security_abort(409, 'El pedido ya no está pendiente de pago.');
+	}
 	
 	//le aparta este cupon a este pedido
-	$updateSQL = sprintf("UPDATE pedido SET estatus=%s, descripcion_estatus=%s WHERE id=%s",
+	$updateSQL = sprintf("UPDATE pedido SET estatus=%s, descripcion_estatus=%s WHERE id=%s AND estatus=%s",
 	GetSQLValueString('3', "int"),
 	GetSQLValueString('PAGADO', "text"),
-	GetSQLValueString($_GET['id_pedido'], "int"));
+	GetSQLValueString($idPedido, "int"),
+	GetSQLValueString(2, "int"));
 	 
 	mysqli_select_db($conexion,$database_conexion);	
 	$Result1 = mysqli_query($conexion,$updateSQL) or die(mysqli_error($conexion));
+	if (mysqli_affected_rows($conexion) !== 1) {
+		fonarte_security_abort(409, 'El pedido ya no está pendiente de pago.');
+	}
 	
-	$correo_comprador=$_GET['email'];
+	$correo_comprador=$row_Usuario['email'];
 	/* envia correo de que el pago fue recibido correctamente*/
 	include_once("mail_confirmacion_pago.php");
 	
 	
 	
 	?><script type="text/javascript">window.location="bienvenida.php";</script><?php
+	exit;
 	
 	
 	
@@ -178,7 +202,7 @@ if(isset($_GET['pagado']) and ($_GET['pagado']==1))
 
 <div class="modal-header">
 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-<h4 class="modal-title" id="myModalLabel">Pedido #<?php echo $_GET['id_pedido']; ?></h4>
+<h4 class="modal-title" id="myModalLabel">Pedido #<?php echo $idPedido; ?></h4>
 </div>
 
 
@@ -308,7 +332,7 @@ if(isset($_GET['pagado']) and ($_GET['pagado']==1))
 if($row_ProductosPedidos2['estatus']==3)
 {
 	?>
-    <a href="estampa.php?id_pedido=<?php echo $_GET['id_pedido']; ?>" target="_blank"><button type="button" class="btn btn-default" style="background-color:#244e58; border:#244e58; color:#ffffff;" ><span class="glyphicon glyphicon-unchecked" aria-hidden="true"></span>&nbsp;Estampa</button></a>
+    <a href="estampa.php?id_pedido=<?php echo $idPedido; ?>" target="_blank"><button type="button" class="btn btn-default" style="background-color:#244e58; border:#244e58; color:#ffffff;" ><span class="glyphicon glyphicon-unchecked" aria-hidden="true"></span>&nbsp;Estampa</button></a>
     <?php	
 }
 ?>
@@ -320,7 +344,11 @@ if($row_ProductosPedidos2['estatus']==3)
 if($row_ProductosPedidos2['estatus']==2)
 {
 	?>
-    <a href="ajax_contenido_ticket.php?id_pedido=<?php echo $_GET['id_pedido']; ?>&pagado=1&email=<?php echo $row_Usuario['email']; ?>"><button type="button" class="btn btn-primary" style="background-color:#244e58; border:#244e58;"><i class="fa fa-check" aria-hidden="true"></i>&nbsp;Pagado</button></a>
+    <form method="post" action="ajax_contenido_ticket.php?id_pedido=<?php echo $idPedido; ?>">
+      <?php echo fonarte_csrf_field(); ?>
+      <input type="hidden" name="pagado" value="1">
+      <button type="submit" class="btn btn-primary" style="background-color:#244e58; border:#244e58;"><i class="fa fa-check" aria-hidden="true"></i>&nbsp;Pagado</button>
+    </form>
     <?php	
 }
 ?>
