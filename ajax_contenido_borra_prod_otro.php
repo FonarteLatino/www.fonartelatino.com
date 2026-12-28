@@ -1,4 +1,9 @@
-<?php require_once('Connections/conexion.php'); ?>
+<?php
+require_once __DIR__ . '/lib/security.php';
+fonarte_require_panel_session();
+fonarte_require_get_post_with_csrf();
+require_once('Connections/conexion.php');
+?>
 <?php
 if (!function_exists("GetSQLValueString")) {
 function GetSQLValueString($theValue, $theType, $theDefinedValue = "", $theNotDefinedValue = "") 
@@ -114,6 +119,7 @@ if(isset($_POST['update']) and $_POST['update']==1)
 <form method="post" name="form1" action="ajax_contenido_borra_prod_otro.php?id_producto_otro=<?php echo $_GET['id_producto_otro']; ?>">
 <input type="hidden" name="id_producto" value="<?php echo  $_GET['id_producto_otro']; ?>" >
 <input type="hidden" name="update" value="1">
+<?php echo fonarte_csrf_field(); ?>
 <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i>&nbsp;No</button>
 <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i>&nbsp;Si</button>
 </form>

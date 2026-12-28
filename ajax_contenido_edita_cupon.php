@@ -1,6 +1,8 @@
-<?php require_once('Connections/conexion.php'); ?>
 <?php
-$_GET['cupon'];
+require_once __DIR__ . '/lib/security.php';
+fonarte_require_panel_session();
+fonarte_require_get();
+require_once('Connections/conexion.php');
 ?>
 <?php
 mysqli_select_db($conexion,$database_conexion);
@@ -14,7 +16,7 @@ $totalRows_cupon2 = mysqli_num_rows($cupon2);
 <h4 class="modal-title" id="myModalLabel">Edita cupon</h4>
 </div>
 
- <form class="form-horizontal typ" method="post" name="" action="ajax_contenido_edita_cupon.php" style="font-size:12px;">
+ <form class="form-horizontal typ" method="post" name="" action="admin_edita_cupon.php?cupon=<?php echo rawurlencode((string) $row_cupon2['codigo']); ?>" style="font-size:12px;">
  
 <div class="modal-body">
 
@@ -22,6 +24,7 @@ $totalRows_cupon2 = mysqli_num_rows($cupon2);
     <div class="col-sm-4" style="margin-top: 15px;">
     <p>Codigo</p>
     <input type="text" class="form-control" name="codigo" id="id_codigo2" value="<?php echo $row_cupon2['codigo']; ?>" placeholder="">
+    <input type="hidden" name="codigo_old" value="<?php echo $row_cupon2['codigo']; ?>">
     <span class="help-block"></span><!-- muestra texto de ayuda -->
     </div>    
     
@@ -72,11 +75,13 @@ $totalRows_cupon2 = mysqli_num_rows($cupon2);
     <div class="col-sm-4" style="margin-top: 15px;">
     <p>Cupones disponibles</p>
     <input type="number" class="form-control" name="disponibles" id="id_disponibles" value="<?php echo $totalRows_cupon2; ?>"  placeholder="">
+    <input type="hidden" name="disponibles_old" value="<?php echo $totalRows_cupon2; ?>">
     <span class="help-block"></span><!-- muestra texto de ayuda -->
     </div> 
 </div>
 
 <input type="hidden" name="edita_cupon" value="1">
+<?php echo fonarte_csrf_field(); ?>
 
 
  

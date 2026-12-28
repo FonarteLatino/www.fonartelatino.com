@@ -1,7 +1,7 @@
 <?php
-if (!isset($_SESSION)) {
-  session_start();
-}
+require_once __DIR__ . '/lib/security.php';
+fonarte_require_panel_session();
+fonarte_require_get_post_with_csrf();
 ?>
 <?php require_once('Connections/conexion.php'); ?>
 <?php
@@ -213,7 +213,7 @@ if ((isset($_POST["edita_cupon"])) && ($_POST["edita_cupon"] == 1))
 
 
 
- <form class="form-horizontal typ" method="post" name="" action="admin_edita_cupon.php" style="font-size:12px;">
+ <form class="form-horizontal typ" method="post" name="" action="<?php echo $editFormAction; ?>" style="font-size:12px;">
  
 <div class="modal-body">
 
@@ -278,6 +278,7 @@ if ((isset($_POST["edita_cupon"])) && ($_POST["edita_cupon"] == 1))
 </div>
 
 <input type="hidden" name="edita_cupon" value="1">
+<?php echo fonarte_csrf_field(); ?>
 
 
  
